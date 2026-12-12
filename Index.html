@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ben AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d1b;color:white;font-family:Arial,sans-serif}
+header{padding:20px;text-align:center;background:#101a31;border-bottom:1px solid #174d70}
+.logo{font-size:34px;font-weight:900;color:#27dfff;text-shadow:0 0 15px #00bfff}
+header p{color:#a8b8d0}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:15px}
+button{cursor:pointer;border:1px solid #167da6;background:#10243e;color:#fff;border-radius:10px;padding:12px}
+button:hover,.active{background:#087ca8}
+main{max-width:800px;margin:auto;padding:15px}
+.panel{display:none;background:#101a31;border:1px solid #174d70;border-radius:16px;padding:20px;margin:10px 0}
+.panel.show{display:block}
+h2{color:#27dfff}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#080f20;color:white;border:1px solid #286080;border-radius:9px}
+textarea{min-height:100px;resize:vertical}
+#messages{height:280px;overflow:auto;background:#080f20;border-radius:10px;padding:12px}
+.msg{padding:10px;margin:8px 0;border-radius:10px;background:#172943;white-space:pre-wrap}
+.user{border-left:3px solid #27dfff}
+.bot{border-left:3px solid #35d68b}
+.small{color:#9aabc3;font-size:13px}
+footer{text-align:center;padding:25px;color:#8394ad}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BEN AI</div>
+  <p>Your smart gaming-style assistant</p>
+</header>
+
+<nav>
+  <button class="active" onclick="openTab('chat',this)">💬 Chat</button>
+  <button onclick="openTab('image',this)">🎨 Image Studio</button>
+  <button onclick="openTab('voice',this)">🎙️ Voice</button>
+  <button onclick="openTab('homework',this)">📚 Homework</button>
+  <button onclick="openTab('coding',this)">💻 Coding</button>
+</nav>
+
+<main>
+<section id="chat" class="panel show">
+  <h2>💬 Chat with Ben</h2>
+  <div id="messages">
+    <div class="msg bot">Hey! I'm Ben AI. Welcome! 😎</div>
+  </div>
+  <input id="chatInput" placeholder="Ask Ben something..." onkeydown="if(event.key==='Enter')sendMessage()">
+  <button onclick="sendMessage()">Send ➤</button>
+  <p class="small">Demo chat: connect an AI service for real AI answers.</p>
+</section>
+
+<section id="image" class="panel">
+  <h2>🎨 Image Studio</h2>
+  <p>Describe the image you want to create.</p>
+  <textarea id="prompt" placeholder="A futuristic football stadium at night..."></textarea>
+  <button onclick="copyPrompt()">Copy image prompt</button>
+  <p id="imageStatus" class="small">Image generation needs an image AI service.</p>
+</section>
+
+<section id="voice" class="panel">
+  <h2>🎙️ Voice Assistant</h2>
+  <p>Tap below and speak (if your browser supports voice recognition).</p>
+  <button onclick="startVoice()">🎤 Start speaking</button>
+  <p id="voiceText">Your spoken words will appear here.</p>
+</section>
+
+<section id="homework" class="panel">
+  <h2>📚 Homework Helper</h2>
+  <textarea id="homeworkInput" placeholder="Enter your homework question..."></textarea>
+  <button onclick="helpMe('homeworkInput','homeworkAnswer')">Help me</button>
+  <div id="homeworkAnswer" class="msg bot">Your answer will appear here.</div>
+</section>
+
+<section id="coding" class="panel">
+  <h2>💻 Coding Assistant</h2>
+  <textarea id="codingInput" placeholder="What do you want to code?"></textarea>
+  <button onclick="helpMe('codingInput','codingAnswer')">Get coding help</button>
+  <div id="codingAnswer" class="msg bot">Your coding help will appear here.</div>
+</section>
+</main>
+
+<footer>BEN AI © 2026 | Built for curious minds 🚀</footer>
+
+<script>
+function openTab(id,button){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('show');
+  button.classList.add('active');
+}
+
+function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const value=input.value.trim();
+  if(!value)return;
+  addMessage(value,'user');
+  input.value='';
+  setTimeout(()=>addMessage(demoReply(value),'bot'),400);
+}
+
+function addMessage(text,type){
+  const messages=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className='msg '+type;
+  div.textContent=text;
+  messages.appendChild(div);
+  messages.scrollTop=messages.scrollHeight;
+}
+
+function demoReply(text){
+  const q=text.toLowerCase();
+  if(q.includes('hello')||q.includes('hi'))return 'Hello! 😎 Welcome to Ben AI!';
+  if(q.includes('name'))return 'I am Ben AI, your digital assistant!';
+  if(q.includes('game'))return 'That sounds exciting! Tell me more about your game.';
+  if(q.includes('help'))return 'Of course! Tell me what you need help with.';
+  return 'I received your message! This is demo mode. Connect an AI service to get intelligent answers.';
+}
+
+function copyPrompt(){
+  const value=document.getElementById('prompt').value;
+  if(!value)return;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(value).then(()=>document.getElementById('imageStatus').textContent='Prompt copied!');
+  }else{
+    document.getElementById('imageStatus').textContent='Please select and copy your prompt.';
+  }
+}
+
+function startVoice(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    document.getElementById('voiceText').textContent='Voice recognition is not supported in this browser.';
+    return;
+  }
+  const recognition=new SpeechRecognition();
+  recognition.lang='en-IN';
+  recognition.onresult=e=>{
+    document.getElementById('voiceText').textContent=e.results[0][0].transcript;
+  };
+  recognition.onerror=()=>document.getElementById('voiceText').textContent='Voice recognition failed. Try again.';
+  recognition.start();
+}
+
+function helpMe(inputId,answerId){
+  const value=document.getElementById(inputId).value.trim();
+  const answer=document.getElementById(answerId);
+  if(!value){answer.textContent='Please enter a question first.';return;}
+  answer.textContent='Demo mode: Your request is "'+value+'". Connect an AI service to generate a real answer.';
+}
+</script>
+</body>
+</html>
